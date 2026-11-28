@@ -24,9 +24,12 @@ does not fail the high-severity gate.
 
 ## Authentik image verification
 
-The 2026.8.5 multi-architecture index digest was obtained from GHCR's manifest
-endpoint and is shared by the config and tenant Compose file. Trivy 0.76.0
-on linux/amd64 found PyJWT 2.15.1 and anyio 4.14.2 in this image, so the old
-anyio exception was removed from `.trivyignore`. CVE-2026-102268 is absent.
-The CI-equivalent CRITICAL scan with `--ignore-unfixed` passes; an unfixed
-libxml2 CVE remains excluded by that existing gate policy.
+The 2026.8.7 multi-architecture index digest was obtained from GHCR's manifest
+endpoint and is shared by the config and tenant Compose file. It replaces
+2026.8.5, whose Debian 13.7 base shipped libbrotli1 1.1.0-2+b7 (CRITICAL
+CVE-2026-111497, fixed in 1.1.0-2+deb13u1). The 2026.8.7 image is Debian 13.8
+and no longer includes libbrotli1. Trivy 0.76.2 on linux/amd64 found PyJWT
+2.15.1 and anyio 4.14.2 in this image, so `.trivyignore` stays empty.
+CVE-2026-102268 is absent. The CI-equivalent CRITICAL scan with
+`--ignore-unfixed` passes; an unfixed libxml2 CVE (CVE-2026-6653) remains
+excluded by that existing gate policy.
