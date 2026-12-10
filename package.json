@@ -29,7 +29,7 @@
     "overrides": {
       "source-map-js@<1.2.2": "1.2.2",
       "sharp@<0.35.5": "0.35.5",
-      "vite@<7.3.7": "7.3.7"
+      "vite@<7.3.8": "7.3.8"
     },
     "auditConfig": {
       "ignoreGhsas": [
