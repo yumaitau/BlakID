@@ -33,3 +33,18 @@ and no longer includes libbrotli1. Trivy 0.76.2 on linux/amd64 found PyJWT
 CVE-2026-102268 is absent. The CI-equivalent CRITICAL scan with
 `--ignore-unfixed` passes; an unfixed libxml2 CVE (CVE-2026-6653) remains
 excluded by that existing gate policy.
+
+## Alpine musl (CVE-2026-162324)
+
+Reviewed on 2026-12-30. musl before 1.2.7 is only fixed when the Alpine package
+includes `CVE-2026-107891-2.patch`. The upstream `postgres:16-alpine` (Alpine
+3.25, musl 1.2.6-r7), `node:22-alpine` (3.25, 1.2.6-r7) and `redis:7-alpine`
+(3.22, 1.2.5-r13) images had not been rebuilt with it. Compose now builds them
+through `infrastructure/docker/images/musl-patched.Dockerfile` from
+digest-pinned bases. The build runs `apk upgrade musl musl-utils` and fails
+unless musl meets the fixed revision for its Alpine branch (3.22 1.2.5-r14,
+3.23 1.2.5-r25, 3.24 1.2.6-r5, 3.25 1.2.6-r9, taken from the aports
+`*-stable` APKBUILDs). Alpine 3.21 has no fix and is rejected. Local builds
+installed 1.2.6-r9 for postgres and node and 1.2.5-r14 for redis. The CI
+`alpine-musl` job repeats this build. Once upstream images ship the patch, move
+the base digests forward; the guard can stay.

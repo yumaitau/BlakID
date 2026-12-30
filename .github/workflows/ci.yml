@@ -43,6 +43,15 @@ jobs:
           ignore-unfixed: true
           trivyignores: .trivyignore
 
+  alpine-musl:
+    # Builds the digest-pinned Alpine images with patched musl (CVE-2026-162324).
+    # The Dockerfile fails if musl is below the fixed Alpine revision.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f infrastructure/docker/compose.yaml --profile app build
+      - run: docker compose -f infrastructure/docker/authentik-tenant.yaml build postgresql redis
+
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 45

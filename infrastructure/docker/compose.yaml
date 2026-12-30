@@ -2,7 +2,13 @@ name: blakid
 
 services:
   control-plane-db:
-    image: postgres:16-alpine
+    # Upstream image rebuilt with patched musl (CVE-2026-162324).
+    image: blakid/postgres:16-alpine-musl-cve-2026-162324
+    build:
+      context: .
+      dockerfile: images/musl-patched.Dockerfile
+      args:
+        BASE_IMAGE: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_USER: blakid
@@ -22,7 +28,13 @@ services:
       blakid.note: Not an identity directory
 
   control-plane:
-    image: node:22-alpine
+    # Upstream image rebuilt with patched musl (CVE-2026-162324).
+    image: blakid/node:22-alpine-musl-cve-2026-162324
+    build:
+      context: .
+      dockerfile: images/musl-patched.Dockerfile
+      args:
+        BASE_IMAGE: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
     working_dir: /app
     command: ["sh", "-c", "corepack enable && pnpm --filter @blakid/console exec next dev --hostname 0.0.0.0 --port 3000"]
     environment:
