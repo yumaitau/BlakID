@@ -4,7 +4,13 @@ name: blakid-tenant
 
 services:
   postgresql:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    # Upstream image rebuilt with patched musl (CVE-2026-162324).
+    image: ${POSTGRES_IMAGE:-blakid/postgres:16-alpine-musl-cve-2026-162324}
+    build:
+      context: .
+      dockerfile: images/musl-patched.Dockerfile
+      args:
+        BASE_IMAGE: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${PG_PASS}
@@ -22,7 +28,12 @@ services:
       blakid.region: ap-southeast-2
 
   redis:
-    image: ${REDIS_IMAGE:-redis:7-alpine}
+    image: ${REDIS_IMAGE:-blakid/redis:7-alpine-musl-cve-2026-162324}
+    build:
+      context: .
+      dockerfile: images/musl-patched.Dockerfile
+      args:
+        BASE_IMAGE: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     command: --save 60 1 --loglevel warning
     healthcheck:
